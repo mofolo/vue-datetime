@@ -207,3 +207,12 @@ yarn build
 ## License
 
 [The MIT License](http://opensource.org/licenses/MIT)
+
+### Optional day colours
+
+Listen to `month-change` (YYYY-MM) when the calendar opens or changes month.
+Pass `day-data` as a date map such as {"2026-12-01": 3}, and `day-colors`
+as ordered inclusive ranges such as [{ min: 0, max: 0 }, { min: 1, color: "green" }].
+Omit color for clear days. Gradients deepen up to max (twice min for open ranges).
+Use `day-loading` while fetching, `day-label(date, value)` for accessible text,
+and the scoped `legend` slot receiving { ranges, loading } for custom markup.

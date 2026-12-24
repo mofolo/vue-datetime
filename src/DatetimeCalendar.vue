@@ -15,8 +15,10 @@
     </div>
     <div class="vdatetime-calendar__month">
       <div class="vdatetime-calendar__month__weekday" v-for="weekday in weekdays">{{ weekday }}</div>
-      <div class="vdatetime-calendar__month__day" v-for="day in days" @click="selectDay(day)" :class="{'vdatetime-calendar__month__day--selected': day.selected, 'vdatetime-calendar__month__day--disabled': day.disabled}">
-        <span><span>{{ day.number }}</span></span>
+      <div class="vdatetime-calendar__month__day" v-for="day in days"
+           :title="day.label" :aria-label="day.label"
+           :class="day.classes" @click="selectDay(day)">
+        <span><span :style="day.style">{{ day.number }}</span></span>
       </div>
     </div>
   </div>
@@ -28,6 +30,10 @@ import { monthDayIsDisabled, monthDays, months, weekdays } from './util'
 
 export default {
   props: {
+    dayData: Object,
+    dayColors: Array,
+    dayLoading: Boolean,
+    dayLabel: Function,
     year: {
       type: Number,
       required: true
@@ -75,16 +81,50 @@ export default {
     monthName () {
       return this.months[this.newMonth - 1]
     },
+    monthKey () {
+      return this.newDate.toFormat('yyyy-MM')
+    },
     days () {
-      return monthDays(this.newYear, this.newMonth, this.weekStart).map(day => ({
-        number: day,
-        selected: day && this.year === this.newYear && this.month === this.newMonth && this.day === day,
-        disabled: !day || monthDayIsDisabled(this.minDate, this.maxDate, this.newYear, this.newMonth, day)
-      }))
+      return monthDays(this.newYear, this.newMonth, this.weekStart).map(number => {
+        const selected = number && this.year === this.newYear && this.month === this.newMonth && this.day === number
+        const disabled = !number || monthDayIsDisabled(this.minDate, this.maxDate, this.newYear, this.newMonth, number)
+        const key = this.monthKey + '-' + (number < 10 ? '0' : '') + number
+        const value = !disabled && !this.dayLoading && this.dayData ? this.dayData[key] : undefined
+        const range = typeof value === 'number' && this.dayColors && this.dayColors.find(item =>
+          value >= item.min && (item.max == null || value <= item.max))
+        return {
+          number,
+          selected,
+          disabled,
+          classes: {
+            'vdatetime-calendar__month__day--selected': selected,
+            'vdatetime-calendar__month__day--disabled': disabled,
+            'vdatetime-calendar__month__day--colored': !!range
+          },
+          label: !range ? null : (this.dayLabel ? this.dayLabel(key, value) : key + ': ' + value),
+          style: range ? { backgroundImage: this.gradient(range, value) } : null
+        }
+      })
+    }
+  },
+
+  watch: {
+    monthKey: {
+      immediate: true,
+      handler (month) {
+        this.$emit('month-change', month)
+      }
     }
   },
 
   methods: {
+    gradient (range, value) {
+      if (!range.color) return 'none'
+      const span = Math.max(1, (range.max == null ? range.min * 2 : range.max) - range.min)
+      const intensity = 24 + Math.round(22 * Math.min(1, (value - range.min) / span))
+      const tint = percent => 'color-mix(in srgb, ' + range.color + ' ' + percent + '%, white)'
+      return 'linear-gradient(135deg, ' + tint(intensity - 12) + ', ' + tint(intensity + 12) + ')'
+    },
     selectDay (day) {
       if (day.disabled) {
         return
@@ -214,5 +254,18 @@ export default {
     color: inherit;
     background: transparent;
   }
+}
+
+.vdatetime-calendar__month__day--colored > span > span {
+  margin: 2px;
+  color: #202631;
+  background-color: transparent;
+}
+
+.vdatetime-calendar__month__day--colored.vdatetime-calendar__month__day--selected > span > span,
+.vdatetime-calendar__month__day--colored:hover > span > span {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--vdatetime-outline, #3f51b5);
+  color: #202631;
 }
 </style>

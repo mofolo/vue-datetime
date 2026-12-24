@@ -20,6 +20,11 @@
           :year="year"
           :month="month"></datetime-month-picker>
       <datetime-calendar
+          :day-data="dayData"
+          :day-colors="dayColors"
+          :day-loading="dayLoading"
+          :day-label="dayLabel"
+          @month-change="$emit('month-change', $event)"
           v-if="step === 'date'"
           @change="onChangeDate"
           :year="year"
@@ -29,6 +34,7 @@
           :max-date="maxDatetime"
           :week-start="weekStart"
       ></datetime-calendar>
+      <slot v-if="step === 'date'" name="legend" :ranges="dayColors" :loading="dayLoading"></slot>
       <datetime-time-picker
           v-if="step === 'time'"
           @change="onChangeTime"
@@ -72,6 +78,10 @@ export default {
   },
 
   props: {
+    dayData: Object,
+    dayColors: Array,
+    dayLoading: Boolean,
+    dayLabel: Function,
     datetime: {
       type: DateTime,
       required: true

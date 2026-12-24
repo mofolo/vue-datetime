@@ -16,6 +16,11 @@
     <transition-group name="vdatetime-fade" tag="div">
       <div key="overlay" v-if="isOpen && !hideBackdrop" class="vdatetime-overlay" @click.self="clickOutside"></div>
       <datetime-popup
+          :day-data="dayData"
+          :day-colors="dayColors"
+          :day-loading="dayLoading"
+          :day-label="dayLabel"
+          @month-change="$emit('month-change', $event)"
           key="popup"
           v-if="isOpen"
           :type="type"
@@ -32,6 +37,9 @@
           :week-start="weekStart"
           :flow="flow"
           :title="title">
+        <template slot="legend" slot-scope="scope">
+          <slot name="legend" :ranges="scope.ranges" :loading="scope.loading"></slot>
+        </template>
         <template slot="button-cancel__internal" slot-scope="scope">
           <slot name="button-cancel" v-bind:step="scope.step">{{ phrases.cancel }}</slot>
         </template>
@@ -56,6 +64,10 @@ export default {
   inheritAttrs: false,
 
   props: {
+    dayData: Object,
+    dayColors: Array,
+    dayLoading: Boolean,
+    dayLabel: Function,
     value: {
       type: String
     },

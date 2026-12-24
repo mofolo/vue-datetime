@@ -3,6 +3,30 @@ import { createVM } from '../helpers/utils.js'
 import DatetimeCalendar from 'src/DatetimeCalendar.vue'
 
 describe('DatetimeCalendar.vue', function () {
+  it('emits the visible month and decorates only provided dates', function (done) {
+    const months = []
+    const vm = createVM(this,
+      `<DatetimeCalendar :year="2024" :month="12" :day-data="counts"
+        :day-colors="ranges" @month-change="onMonth"></DatetimeCalendar>`, {
+        components: { DatetimeCalendar },
+        data: () => ({
+          counts: { '2024-12-01': 0, '2024-12-02': 5 },
+          ranges: [{ min: 0, max: 0 }, { min: 1, color: 'green' }]
+        }),
+        methods: { onMonth (month) { months.push(month) } }
+      })
+    const days = vm.$$('.vdatetime-calendar__month__day--colored')
+    expect(days.length).to.equal(2)
+    expect(days[0].title).to.equal('2024-12-01: 0')
+    expect(days[1].title).to.equal('2024-12-02: 5')
+    vm.$('.vdatetime-calendar__navigation--next').click()
+    vm.$nextTick(() => {
+      expect(months).to.deep.equal(['2024-12', '2025-01'])
+      expect(vm.$$('.vdatetime-calendar__month__day--colored').length).to.equal(0)
+      done()
+    })
+  })
+
   describe('render', function () {
     it('should render a calendar', function () {
       LuxonSettings.defaultLocale = 'en'
@@ -33,7 +57,8 @@ describe('DatetimeCalendar.vue', function () {
       expect(vm.$('.vdatetime-calendar__current--month')).to.have.text('Julio 2018')
 
       const weekdays = vm.$$('.vdatetime-calendar__month__weekday').map(el => el.textContent)
-      expect(weekdays).deep.equal(['Lun.', 'Mar.', 'Mié.', 'Jue.', 'Vie.', 'Sáb.', 'Dom.'])
+      // Spanish short names may include a final period depending on the browser's ICU version.
+      expect(weekdays.map(day => day.replace(/\.$/, ''))).deep.equal(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'])
     })
 
     it('should render a calendar with other week start', function () {
