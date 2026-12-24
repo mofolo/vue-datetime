@@ -201,7 +201,7 @@ yarn dev
 Bundle the js and css to the `dist` folder:
 
 ```bash
-yarn build
+yarn build:lib
 ```
 
 ## License

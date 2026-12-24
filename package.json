@@ -21,7 +21,7 @@
   ],
   "scripts": {
     "clean": "rimraf dist && rimraf build/dist",
-    "build": "node build/build.js",
+    "build:lib": "node build/build.js",
     "build:dll": "webpack --progress --config build/webpack.config.dll.js",
     "lint": "yon run lint:js && yon run lint:css",
     "lint:js": "eslint --ext js --ext vue src test/**/*.spec.js test/*.js build",
@@ -36,7 +36,7 @@
     "demo:build": "webpack --config build/webpack.config.demo.js",
     "demo:deploy": "gh-pages -d demo",
     "version": "auto-changelog -p --starting-commit 975d478b80b8e1ed3663f55b34c3a35521a43bdb --commit-limit false && git add CHANGELOG.md",
-    "prepublish": "yon run build && yon run demo:build",
+    "prepublish": "yon run build:lib && yon run demo:build",
     "postpublish": "yon run demo:deploy"
   },
   "lint-staged": {
