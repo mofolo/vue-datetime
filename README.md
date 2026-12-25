@@ -1,4 +1,6 @@
-**🚨 THIS PROJECT IS NO LONGER MAINTAINED 🚨** [read more](https://github.com/mariomka/vue-datetime/issues/276)
+**This project is being actively used and maintained by the team at voicee.com.au.**
+
+Set up a free Voicee account for the [best business VoIP phone in Australia](https://voicee.com.au).
 
 # vue-datetime
 
